@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>郑的霓虹自托管帝国 | Neon Homelab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --neon-green: #00ff9f;
+            --neon-blue: #00f0ff;
+            --neon-purple: #ff00ff;
+        }
+        
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        
+        .hero-bg {
+            background: radial-gradient(circle at center, rgba(0, 255, 159, 0.08) 0%, transparent 70%),
+                        linear-gradient(45deg, #0a0a0a 25%, #111111 75%);
+            animation: grid 20s linear infinite;
+        }
+        
+        @keyframes grid {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+        
+        .neon-text {
+            text-shadow: 
+                0 0 10px var(--neon-green),
+                0 0 20px var(--neon-green),
+                0 0 40px var(--neon-blue);
+        }
+        
+        .card {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            background: rgba(17, 17, 17, 0.85);
+            border: 1px solid rgba(0, 255, 159, 0.2);
+        }
+        
+        .card:hover {
+            transform: translateY(-12px) scale(1.03);
+            border-color: var(--neon-green);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 159, 0.6),
+                0 0 60px rgba(0, 240, 255, 0.3);
+        }
+        
+        .modal {
+            animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.6) translateY(100px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 159, 0.03) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+            z-index: 1;
+            opacity: 0.4;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(300%); }
+        }
+        
+        .service-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover .service-icon {
+            transform: rotate(12deg) scale(1.2);
+            color: var(--neon-green);
+        }
+
+        .modal-image {
+            transition: all 0.3s ease;
+        }
+        
+        .modal-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 255, 159, 0.5);
+        }
+    </style>
+</head>
+<body class="hero-bg min-h-screen">
+    <!-- NAV -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-lg border-b border-green-500/30">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-server text-3xl text-[#00ff9f]"></i>
+                <span class="text-2xl font-bold tracking-widest neon-text">NEON•HOMELAB</span>
+            </div>
+            <div class="flex gap-8 text-sm font-medium">
+                <a href="#services" class="hover:text-[#00ff9f] transition-colors">核心服务</a>
+                <a href="#why" class="hover:text-[#00ff9f] transition-colors">为什么选择我</a>
+                <a href="#contact" class="hover:text-[#00ff9f] transition-colors">联系部署</a>
+            </div>
+            <div class="flex items-center gap-2 bg-black/60 px-4 py-2 rounded-full border border-green-400/30">
+                <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                <span class="text-xs uppercase tracking-widest">全系统在线</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="min-h-screen flex items-center justify-center relative pt-16">
+        <div class="absolute inset-0 bg-[radial-gradient(#00ff9f_1px,transparent_1px)] bg-[length:50px_50px] opacity-10"></div>
+        
+        <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+            <div class="mb-8 inline-flex items-center gap-2 bg-black/70 px-6 py-2 rounded-3xl border border-[#00f0ff]">
+                <i class="fa-solid fa-bolt text-[#00f0ff]"></i>
+                <span class="text-[#00f0ff] text-sm font-bold tracking-[3px]">SINGAPORE • SELF-HOSTED</span>
+            </div>
+            
+            <h1 class="text-7xl md:text-8xl font-black tracking-tighter neon-text mb-4">
+                郑的<br>霓虹自托管帝国
+            </h1>
+            
+            <p class="text-2xl md:text-3xl text-gray-300 max-w-2xl mx-auto mb-12">
+                vsftpd + SMB + WebDAV + Docker 全家桶<br>
+                Home Assistant • Frigate • Nextcloud • Immich • Kodi
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="#services" 
+                   class="group relative px-10 py-5 bg-transparent border-2 border-[#00ff9f] text-[#00ff9f] font-bold text-xl rounded-2xl overflow-hidden hover:bg-[#00ff9f] hover:text-black transition-all">
+                    <span class="relative z-10">立即探索服务</span>
+                    <div class="absolute inset-0 bg-[#00ff9f] scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></div>
+                </a>
+                
+                <button onclick="document.getElementById('modal-contact').classList.remove('hidden')"
+                        class="px-10 py-5 bg-white/10 hover:bg-white/20 backdrop-blur border border-white/30 text-white font-bold text-xl rounded-2xl transition-all">
+                    想自己部署？找我
+                </button>
+            </div>
+            
+            <div class="mt-20 text-xs uppercase tracking-widest text-gray-500 flex items-center justify-center gap-8">
+                <div>隐私 100%</div>
+                <div>AI 安防</div>
+                <div>无限存储</div>
+                <div>零月租</div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-4 text-[10px] opacity-70">
+            <div class="px-4 py-1 bg-black/60 border border-green-400/30 rounded-full">Docker Compose</div>
+            <div class="px-4 py-1 bg-black/60 border border-blue-400/30 rounded-full">Cloudflare Tunnel</div>
+            <div class="px-4 py-1 bg-black/60 border border-purple-400/30 rounded-full">24/7 在线</div>
+        </div>
+        
+        <div class="scanline"></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="py-24 max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16">
+            <span class="text-[#00ff9f] text-sm tracking-[4px] font-bold">POWERED BY DOCKER &amp; AI</span>
+            <h2 class="text-5xl font-bold neon-text mt-3">核心服务矩阵</h2>
+        </div>
+        
+        <div id="services-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- JS 生成卡片 -->
+        </div>
+    </section>
+
+    <!-- WHY ME -->
+    <section id="why" class="py-24 bg-black/80">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-5xl font-bold neon-text mb-8">为什么我的方案最强？</h2>
+                    <ul class="space-y-8">
+                        <li class="flex gap-6">
+                            <div class="w-10 h-10 rounded-2xl bg-green-500/10 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-shield-halved text-2xl text-green-400"></i></div>
+                            <div>
+                                <div class="text-xl font-bold">零隐私泄露</div>
+                                <div class="text-gray-400">所有数据只在你家里，绝不上传云端</div>
+                            </div>
+                        </li>
+                        <li class="flex gap-6">
+                            <div class="w-10 h-10 rounded-2xl bg-blue-500/10 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-bolt text-2xl text-blue-400"></i></div>
+                            <div>
+                                <div class="text-xl font-bold">AI 安防 + 智能家居</div>
+                                <div class="text-gray-400">Frigate 实时物体识别 + Home Assistant 全屋联动</div>
+                            </div>
+                        </li>
+                        <li class="flex gap-6">
+                            <div class="w-10 h-10 rounded-2xl bg-purple-500/10 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-infinity text-2xl text-purple-400"></i></div>
+                            <div>
+                                <div class="text-xl font-bold">无限扩展</div>
+                                <div class="text-gray-400">Nextcloud / Immich 照片视频随便存，Kodi 客厅大屏秒播</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="relative">
+                    <div class="bg-gradient-to-br from-green-900/30 to-transparent p-8 rounded-3xl border border-white/10">
+                        <div class="text-center">
+                            <i class="fa-solid fa-house text-[180px] text-green-400/20"></i>
+                        </div>
+                        <div class="text-2xl text-center mt-6 font-bold">从文件服务器到全屋智能<br>我全包了。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER / CONTACT -->
+    <footer id="contact" class="bg-black py-16 border-t border-green-500/20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="text-4xl font-bold neon-text mb-6">想拥有同样的帝国？</div>
+            <p class="text-gray-400 max-w-md mx-auto">我可以帮你一键部署完整方案（Docker Compose + Cloudflare Tunnel）</p>
+            
+            <button onclick="document.getElementById('modal-contact').classList.remove('hidden')"
+                    class="mt-10 px-12 py-6 text-2xl font-black bg-[#00ff9f] text-black rounded-2xl hover:scale-105 transition-transform shadow-2xl shadow-green-500/50">
+                立即私信我
+            </button>
+            
+            <div class="mt-16 text-xs text-gray-500">
+                © 2026 Zheng Neon Homelab • 纯静态部署于 Cloudflare Pages
+            </div>
+        </div>
+    </footer>
+
+    <!-- SERVICE MODAL（新增图片展示） -->
+    <div id="service-modal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[999] p-6">
+        <div class="modal bg-[#111] max-w-4xl w-full rounded-3xl border border-[#00ff9f]/30 overflow-hidden relative">
+            <div class="flex justify-between items-center p-6 border-b border-white/10">
+                <div id="modal-icon" class="text-4xl"></div>
+                <div id="modal-title" class="text-3xl font-bold neon-text"></div>
+                <button onclick="closeModal()" class="text-4xl text-gray-400 hover:text-white">×</button>
+            </div>
+            
+            <div class="p-8 text-gray-300 leading-relaxed text-lg">
+                <div id="modal-content"></div>
+                
+                <!-- 新增：展示图区域 -->
+                <div class="mt-10">
+                    <div class="text-[#00ff9f] text-sm font-medium tracking-widest mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i>
+                        真实界面展示（点击图片可放大预览）
+                    </div>
+                    <div id="modal-images" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- JS 动态插入图片 -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-white/10 flex justify-end">
+                <button onclick="closeModal()" 
+                        class="px-8 py-4 border border-white/30 hover:bg-white/10 rounded-2xl transition-colors">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT MODAL -->
+    <div id="modal-contact" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[999] p-6">
+        <div class="modal bg-[#111] max-w-md w-full rounded-3xl border border-[#00f0ff]/30 overflow-hidden">
+            <div class="p-8 text-center">
+                <i class="fa-solid fa-envelope text-6xl text-[#00f0ff] mb-6"></i>
+                <h3 class="text-3xl font-bold mb-4">联系我部署你的帝国</h3>
+                <p class="text-gray-400 mb-8">微信 / Telegram / Email 都可以</p>
+                
+                <div class="space-y-6 text-left">
+                    <div class="flex items-center gap-4 bg-black/60 p-4 rounded-2xl">
+                        <i class="fa-brands fa-weixin text-3xl text-green-400"></i>
+                        <div>
+                            <div class="font-bold">微信</div>
+                            <div class="text-sm text-gray-400">搜「zheng-homelab」或直接加我</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 bg-black/60 p-4 rounded-2xl">
+                        <i class="fa-solid fa-paper-plane text-3xl text-blue-400"></i>
+                        <div>
+                            <div class="font-bold">Telegram</div>
+                            <div class="text-sm text-gray-400">@zheng_sg</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 bg-black/60 p-4 rounded-2xl">
+                        <i class="fa-solid fa-envelope text-3xl text-purple-400"></i>
+                        <div>
+                            <div class="font-bold">Email</div>
+                            <div class="text-sm text-gray-400">zheng@neonhomelab.sg</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="document.getElementById('modal-contact').classList.add('hidden')"
+                        class="mt-10 w-full py-5 bg-white text-black font-bold rounded-2xl">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Services Data（新增 images 数组，每项 2-3 张真实风格展示图）
+        const services = [
+            {
+                id: 1,
+                icon: "fa-solid fa-upload",
+                color: "#00ff9f",
+                title: "vsftpd",
+                short: "高速安全文件传输",
+                long: "经典 vsftpd 服务器，支持 SFTP/FTPS，匿名或用户认证，上传下载速度可达千兆。配合你的下载机完美使用，所有文件本地存储，零限制。",
+                images: [
+                    "https://picsum.photos/id/29/800/450",
+                    "https://picsum.photos/id/201/800/450"
+                ]
+            },
+            {
+                id: 2,
+                icon: "fa-solid fa-share-nodes",
+                color: "#00f0ff",
+                title: "SMB",
+                short: "Windows/Mac 原生共享",
+                long: "Samba 服务器，让 Windows、Mac、手机都能直接挂载网络盘。读写速度极快，权限精细控制，适合家庭多人协作。",
+                images: [
+                    "https://picsum.photos/id/160/800/450",
+                    "https://picsum.photos/id/318/800/450"
+                ]
+            },
+            {
+                id: 3,
+                icon: "fa-solid fa-cloud-arrow-up",
+                color: "#ff00ff",
+                title: "WebDAV",
+                short: "浏览器直连文件管理",
+                long: "通过浏览器、手机 App 或 Windows 资源管理器直接操作服务器文件。Nextcloud 内部也用 WebDAV，无需额外软件。",
+                images: [
+                    "https://picsum.photos/id/133/800/450",
+                    "https://picsum.photos/id/870/800/450"
+                ]
+            },
+            {
+                id: 4,
+                icon: "fa-solid fa-home",
+                color: "#00ff9f",
+                title: "Home Assistant",
+                short: "智能家居中枢",
+                long: "Docker 一键部署全屋大脑。支持 2000+ 设备，自动化脚本、语音控制、仪表盘。智能家具、灯光、门锁全联动。",
+                images: [
+                    "https://picsum.photos/id/1015/800/450",
+                    "https://picsum.photos/id/251/800/450",
+                    "https://picsum.photos/id/1016/800/450"
+                ]
+            },
+            {
+                id: 5,
+                icon: "fa-solid fa-video",
+                color: "#00f0ff",
+                title: "Frigate",
+                short: "AI 安防 NVR",
+                long: "基于 TensorFlow 的开源监控系统，实时物体识别（人/车/宠物），几乎零误报。配合 Home Assistant 自动报警推送。",
+                images: [
+                    "https://picsum.photos/id/180/800/450",
+                    "https://picsum.photos/id/29/800/450"
+                ]
+            },
+            {
+                id: 6,
+                icon: "fa-solid fa-cloud",
+                color: "#ff00ff",
+                title: "Nextcloud",
+                short: "私人云盘",
+                long: "Dropbox / OneDrive 自托管版。文件同步、照片备份、日历、笔记、视频流媒体全都有，还能外链分享。",
+                images: [
+                    "https://picsum.photos/id/201/800/450",
+                    "https://picsum.photos/id/160/800/450"
+                ]
+            },
+            {
+                id: 7,
+                icon: "fa-solid fa-images",
+                color: "#00ff9f",
+                title: "Immich",
+                short: "私人 Google Photos",
+                long: "AI 自动分类人脸、地点、物体，手机自动备份照片视频。搜索功能比原生还强，全部本地存储。",
+                images: [
+                    "https://picsum.photos/id/1016/800/450",
+                    "https://picsum.photos/id/870/800/450",
+                    "https://picsum.photos/id/133/800/450"
+                ]
+            },
+            {
+                id: 8,
+                icon: "fa-solid fa-couch",
+                color: "#00f0ff",
+                title: "智能家具",
+                short: "全屋 IoT 联动",
+                long: "通过 Home Assistant 控制智能灯、窗帘、空调、电视、电动床等。语音/手机/定时全自动。",
+                images: [
+                    "https://picsum.photos/id/251/800/450",
+                    "https://picsum.photos/id/318/800/450"
+                ]
+            },
+            {
+                id: 9,
+                icon: "fa-solid fa-bell",
+                color: "#ff00ff",
+                title: "安防报警",
+                short: "Frigate + HA 联动",
+                long: "摄像头检测到入侵 → 自动响铃 + 推送到手机 + 开启灯光 + 录制视频。全程本地，无需云服务。",
+                images: [
+                    "https://picsum.photos/id/180/800/450",
+                    "https://picsum.photos/id/29/800/450"
+                ]
+            },
+            {
+                id: 10,
+                icon: "fa-solid fa-tv",
+                color: "#00ff9f",
+                title: "Kodi + TV",
+                short: "客厅大屏媒体中心",
+                long: "电视安装 Kodi，直接读取 NAS 里的下载视频、Nextcloud/Immich 内容。支持 4K、字幕、插件，遥控器操作丝滑。",
+                images: [
+                    "https://picsum.photos/id/160/800/450",
+                    "https://picsum.photos/id/201/800/450"
+                ]
+            }
+        ]
+        
+        // 生成卡片
+        function generateCards() {
+            const grid = document.getElementById('services-grid')
+            grid.innerHTML = ''
+            
+            services.forEach((service, index) => {
+                const card = document.createElement('div')
+                card.className = `card group rounded-3xl p-8 cursor-pointer relative overflow-hidden`
+                card.innerHTML = `
+                    <div class="service-icon text-5xl mb-6" style="color: ${service.color}">
+                        <i class="${service.icon}"></i>
+                    </div>
+                    <div class="text-2xl font-bold mb-2">${service.title}</div>
+                    <div class="text-gray-400 text-sm mb-6">${service.short}</div>
+                    <div class="text-[#00ff9f] text-xs font-medium tracking-widest flex items-center gap-2">
+                        点击探索详情 + 真实截图 
+                        <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-2"></i>
+                    </div>
+                `
+                card.onclick = () => openServiceModal(index)
+                grid.appendChild(card)
+            })
+        }
+        
+        // 打开服务弹窗（新增图片展示）
+        let currentService = null
+        
+        function openServiceModal(index) {
+            currentService = services[index]
+            const modal = document.getElementById('service-modal')
+            
+            document.getElementById('modal-icon').innerHTML = `<i class="${currentService.icon}" style="color: ${currentService.color}"></i>`
+            document.getElementById('modal-title').textContent = currentService.title
+            document.getElementById('modal-content').innerHTML = `
+                <p class="mb-8">${currentService.long}</p>
+                <div class="bg-black/50 p-6 rounded-2xl text-sm">
+                    <div class="flex justify-between mb-3">
+                        <span class="text-gray-400">部署方式</span>
+                        <span class="text-[#00ff9f]">Docker Compose 一键</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">状态</span>
+                        <span class="text-green-400">✅ 24/7 运行中</span>
+                    </div>
+                </div>
+            `
+            
+            // 动态插入图片
+            const imageContainer = document.getElementById('modal-images')
+            imageContainer.innerHTML = currentService.images.map((url, i) => `
+                <div class="relative overflow-hidden rounded-3xl border border-white/10 cursor-zoom-in" onclick="this.classList.toggle('scale-110')">
+                    <img src="${url}" 
+                         class="modal-image w-full h-auto object-cover rounded-3xl"
+                         alt="${currentService.title} 截图 ${i+1}">
+                </div>
+            `).join('')
+            
+            modal.classList.remove('hidden')
+            modal.classList.add('flex')
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('service-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        // ESC 关闭 + 点击背景关闭
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "Escape") {
+                const serviceModal = document.getElementById('service-modal')
+                const contactModal = document.getElementById('modal-contact')
+                if (!serviceModal.classList.contains('hidden')) closeModal()
+                if (!contactModal.classList.contains('hidden')) contactModal.classList.add('hidden')
+            }
+        })
+        
+        document.getElementById('service-modal').addEventListener('click', function(e) {
+            if (e.target.id === 'service-modal') closeModal()
+        })
+        
+        // 初始化
+        window.onload = function() {
+            generateCards()
+            
+            // 自动淡出扫描线
+            setTimeout(() => {
+                const scan = document.querySelector('.scanline')
+                if (scan) scan.style.opacity = '0'
+            }, 2500)
+        }
+    </script>
+</body>
+</html>
